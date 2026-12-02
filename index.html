@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bujhar Coaching Centre</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img src="logo.svg" alt="Bujhar Coaching Centre Logo" />
+      <div>
+        <h1>Bujhar Coaching Centre</h1>
+        <small id="netStatus">Checking connection...</small>
+      </div>
+    </div>
+    <div id="sessionBar" class="hidden">
+      <span class="badge" id="activeRoleBadge"></span>
+      <span class="badge" id="queueBadge">Pending: 0</span>
+      <button class="warn" onclick="manualFirebaseSync()">Sync</button>
+      <button class="secondary" onclick="logoutUser()">Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- AUTHENTICATION -->
+    <div id="authSection" class="grid-2">
+      <div class="card">
+        <h2>Sign In</h2>
+        <p style="font-size:0.85rem;color:var(--muted);">
+          Admin signs in with Phone, WhatsApp, or Email. Teachers and Students sign in with Phone or WhatsApp Number + Password.
+        </p>
+        <label>Role</label>
+        <select id="loginRole">
+          <option value="ADMIN">Admin (Max 2 Admins)</option>
+          <option value="TEACHER">Teacher</option>
+          <option value="STUDENT">Student</option>
+        </select>
+        <label>Phone / WhatsApp / Email (or User ID)</label>
+        <input type="text" id="loginIdentifier" placeholder="Enter Phone, WhatsApp, Email or ID" />
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password" />
+        <button class="success" onclick="signIn()">Sign In</button>
+
+        <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
+        <h3>Demo Access (Deletable by Admin)</h3>
+        <button class="secondary" onclick="quickDemo('ADMIN')">Demo Admin</button>
+        <button class="secondary" onclick="quickDemo('TEACHER')">Demo Teacher</button>
+        <button class="secondary" onclick="quickDemo('STUDENT')">Demo Student</button>
+      </div>
+
+      <div class="card">
+        <h2>Admin Sign Up (Maximum 2 Admins)</h2>
+        <p style="font-size:0.85rem;color:var(--muted);">
+          Only Admin accounts can sign up here (strictly capped at 2 Admins). Teachers and Students cannot self-register.
+        </p>
+        <label>Admin Full Name</label>
+        <input type="text" id="adminName" placeholder="Full Name" />
+        <label>Phone Number</label>
+        <input type="tel" id="adminPhone" placeholder="Phone Number" />
+        <label>WhatsApp Number</label>
+        <input type="tel" id="adminWhatsapp" placeholder="WhatsApp Number" />
+        <label>Email Address</label>
+        <input type="email" id="adminEmail" placeholder="admin@example.com" />
+        <label>Password</label>
+        <input type="password" id="adminPass" placeholder="Create password" />
+        <button onclick="registerAdmin()">Create Admin Account</button>
+        <p id="adminCountInfo" style="font-size:0.82rem;color:var(--primary-dark);margin-top:8px;"></p>
+      </div>
+    </div>
+
+    <!-- MAIN DASHBOARD -->
+    <div id="appSection" class="hidden">
+      <div class="nav-tabs" id="navTabs">
+        <button class="active" onclick="switchTab('tabUsers', this)">Users & Firebase</button>
+        <button onclick="switchTab('tabAttendance', this)">Attendance</button>
+        <button onclick="switchTab('tabHomework', this)">Homework</button>
+        <button onclick="switchTab('tabFees', this)">Fees & Payment</button>
+        <button onclick="switchTab('tabExam', this)">Mock Test & A4 Paper</button>
+        <button onclick="switchTab('tabMcqBank', this)">10,000+ MCQ Bank</button>
+        <button onclick="switchTab('tabClasses', this)">In-App Classes</button>
+      </div>
+
+      <!-- TAB 1: USERS & FIREBASE -->
+      <div id="tabUsers" class="card app-tab">
+        <h2>User & Firebase Online/Offline Controller</h2>
+        <div id="adminUserCreator" class="grid-2">
+          <div>
+            <h3>Create Teacher / Student Account (Admin Only)</h3>
+            <label>Account Type</label>
+            <select id="newMemberRole">
+              <option value="STUDENT">Student</option>
+              <option value="TEACHER">Teacher</option>
+            </select>
+            <label>Full Name</label>
+            <input type="text" id="newMemberName" placeholder="Full Name" />
+            <label>User ID</label>
+            <input type="text" id="newMemberId" placeholder="e.g. STU101 or TCH01" />
+            <label>Password</label>
+            <input type="text" id="newMemberPass" placeholder="Assigned Password" />
+            <label>Phone Number</label>
+            <input type="tel" id="newMemberPhone" placeholder="Phone Number" />
+            <label>WhatsApp Number</label>
+            <input type="tel" id="newMemberWhatsapp" placeholder="WhatsApp Number" />
+            <button class="success" onclick="createMemberAccount()">Create Account</button>
+
+            <hr style="margin:14px 0;border:none;border-top:1px solid var(--border);" />
+            <h3>Firebase Realtime Database Settings</h3>
+            <label>Firebase Database URL</label>
+            <input type="url" id="fbDbUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+            <label>Firebase API Key / Auth Secret (Optional)</label>
+            <input type="text" id="fbApiKey" placeholder="Optional Auth Token / API Key" />
+            <button class="warn" onclick="saveFirebaseSettings()">Save Firebase Settings</button>
+          </div>
+          <div class="table-wrap">
+            <h3>Registered Users</h3>
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Name</th><th>Role</th><th>Phone/WA</th><th>Action</th></tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ATTENDANCE -->
+      <div id="tabAttendance" class="card app-tab hidden">
+        <h2>Attendance (Face Scan, QR Code & Manual)</h2>
+        <div class="grid-2">
+          <div id="attFormCard">
+            <label>Select Teacher (Admin) / Student (Teacher)</label>
+            <select id="attTargetSelect"></select>
+            <label>Attendance Method</label>
+            <select id="attMethod" onchange="toggleFaceCam()">
+              <option value="MANUAL">Manual</option>
+              <option value="QR_CODE">QR Code Scan</option>
+              <option value="FACE_SCAN">Face Scan (Camera + Face Identifier)</option>
+            </select>
+            <div id="qrBox" class="hidden">
+              <label>QR Code Value / Member ID</label>
+              <input type="text" id="qrInputValue" placeholder="Scan or enter QR code ID" />
+            </div>
+            <div id="faceBox" class="hidden" style="margin-top:8px;">
+              <button type="button" onclick="startFaceCamera()">Start Camera</button>
+              <button type="button" class="warn" onclick="captureFaceFrame()">Scan Face</button>
+              <p id="faceStatus" style="font-size:0.82rem;color:var(--primary-dark);"></p>
+              <video id="camVideo" autoplay playsinline></video>
+              <canvas id="camCanvas" class="hidden"></canvas>
+            </div>
+            <label>Status</label>
+            <select id="attStatus">
+              <option value="Present">Present</option>
+              <option value="Absent">Absent</option>
+              <option value="Late">Late</option>
+            </select>
+            <button class="success" onclick="saveAttendance()">Mark Attendance</button>
+          </div>
+          <div class="table-wrap">
+            <h3>Attendance Records</h3>
+            <table>
+              <thead><tr><th>Date/Time</th><th>Name</th><th>Role</th><th>Method</th><th>Status</th></tr></thead>
+              <tbody id="attendanceBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: HOMEWORK -->
+      <div id="tabHomework" class="card app-tab hidden">
+        <h2>Homework & Announcements</h2>
+        <div id="hwCreatorBox">
+          <label>Title / Subject</label>
+          <input type="text" id="hwTitle" placeholder="Assignment title" />
+          <label>Text Assignment / Notice</label>
+          <textarea id="hwText" placeholder="Write homework instructions..."></textarea>
+          <div class="grid-2">
+            <div>
+              <label>Attach Image</label>
+              <input type="file" id="hwImageFile" accept="image/*" />
+            </div>
+            <div>
+              <label>Attach PDF</label>
+              <input type="file" id="hwPdfFile" accept="application/pdf" />
+            </div>
+          </div>
+          <button class="success" onclick="publishHomework()">Publish & Save Offline</button>
+          <button class="warn" onclick="shareLastHomework('WHATSAPP')">Send via WhatsApp</button>
+          <button class="secondary" onclick="shareLastHomework('TELEGRAM')">Send via Telegram</button>
+        </div>
+        <h3 style="margin-top:16px;">Assignments & Notices Feed</h3>
+        <div id="homeworkFeed"></div>
+      </div>
+
+      <!-- TAB 4: FEES -->
+      <div id="tabFees" class="card app-tab hidden">
+        <h2>Fee Management & Payment (Bujhar Coaching Centre)</h2>
+        <div class="grid-2">
+          <div id="feeCreatorBox">
+            <label>Payer (Student or Teacher)</label>
+            <select id="feePayerSelect"></select>
+            <label>Billing Cycle</label>
+            <select id="feeCycle">
+              <option value="Daily">Daily</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Yearly">Yearly</option>
+            </select>
+            <label>Amount (INR ₹)</label>
+            <input type="number" id="feeAmount" placeholder="e.g. 500" />
+            <label>Payment Option</label>
+            <select id="feeGateway">
+              <option value="PhonePe">PhonePe</option>
+              <option value="Razorpay">Razorpay</option>
+              <option value="Cash">Cash / Offline</option>
+            </select>
+            <button class="success" onclick="generateFeeBill()">Generate Bill</button>
+            <button class="warn" onclick="openPaymentGateway()">Pay via PhonePe / Razorpay</button>
+          </div>
+          <div id="receiptArea"></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Receipt #</th><th>Name</th><th>Cycle</th><th>Amount</th><th>Mode</th><th>Date</th></tr></thead>
+            <tbody id="feeLedgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 5: MOCK TEST & QUESTION PAPER -->
+      <div id="tabExam" class="card app-tab hidden">
+        <h2>Mock Test & Question Paper Builder (30 / 50 / 70 / 90 Marks)</h2>
+        <div class="grid-2 no-print">
+          <div>
+            <h3>Add / AI Extract Questions</h3>
+            <label>Question Type</label>
+            <select id="qType">
+              <option value="MCQ">Online MCQ</option>
+              <option value="SHORT">Short Answer</option>
+              <option value="ESSAY">Essay Answer</option>
+              <option value="WRITTEN">Written Answer</option>
+            </select>
+            <label>Marks</label>
+            <select id="qMarks">
+              <option value="1">1 Mark</option>
+              <option value="2">2 Marks</option>
+              <option value="5">5 Marks</option>
+              <option value="10">10 Marks</option>
+            </select>
+            <label>Question Text</label>
+            <textarea id="qText" placeholder="Enter question..."></textarea>
+            <label>Upload PDF or Image (AI Question Generator)</label>
+            <input type="file" id="qSourceFile" accept="image/*,application/pdf" />
+            <button type="button" class="warn" onclick="extractQuestionsFromFile()">AI Extract Questions</button>
+            <button type="button" class="success" onclick="addQuestionToPool()">Add Question</button>
+          </div>
+          <div>
+            <h3>Select Marks & Build A4 PDF Paper</h3>
+            <label>Paper Total Marks</label>
+            <select id="targetPaperMarks" onchange="renderQuestionPool()">
+              <option value="30">30 Marks Paper</option>
+              <option value="50">50 Marks Paper</option>
+              <option value="70">70 Marks Paper</option>
+              <option value="90">90 Marks Paper</option>
+            </select>
+            <p id="selectedMarksSummary" style="font-weight:700;color:var(--primary-dark);"></p>
+            <button type="button" onclick="buildA4QuestionPaper()">Preview & Download A4 Paper</button>
+            <button type="button" class="success" onclick="startOnlineMockTest()">Start Online Mock Test</button>
+          </div>
+        </div>
+
+        <div class="table-wrap no-print">
+          <table>
+            <thead><tr><th>Select</th><th>Type</th><th>Marks</th><th>Question</th><th>Delete</th></tr></thead>
+            <tbody id="questionPoolBody"></tbody>
+          </table>
+        </div>
+
+        <div id="a4PaperPreview" class="a4-paper hidden"></div>
+
+        <div id="mockTestRunner" class="card hidden no-print" style="margin-top:14px;background:#f8fafc;">
+          <h3>Online Mock Test</h3>
+          <div id="mockTestQuestions"></div>
+          <button class="success" onclick="submitMockTest()">Submit Test</button>
+          <p id="mockTestResult" style="font-weight:700;"></p>
+        </div>
+      </div>
+
+      <!-- TAB 6: 10,000+ MCQ BANK -->
+      <div id="tabMcqBank" class="card app-tab hidden">
+        <h2>10,000+ MCQ Practice Bank</h2>
+        <p id="mcqCountLabel" style="font-weight:700;color:var(--primary-dark);">Loading 10,000+ offline MCQs...</p>
+        <div class="grid-3">
+          <input type="text" id="newBankQ" placeholder="New MCQ Question" />
+          <input type="text" id="newBankOptA" placeholder="Correct Answer (Option A)" />
+          <button class="success" onclick="addBankMcq()">Add MCQ</button>
+        </div>
+        <div style="margin-top:10px;">
+          <input type="text" id="mcqSearchInput" oninput="renderMcqBank()" placeholder="Search by subject, ID, or keyword (showing top 30)..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Subject</th><th>Question</th><th>Answer</th><th>Actions</th></tr></thead>
+            <tbody id="mcqBankBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 7: IN-APP CLASSES -->
+      <div id="tabClasses" class="card app-tab hidden">
+        <h2>In-App Classes (Plays Inside App Only)</h2>
+        <div class="grid-2">
+          <div id="classCreatorBox">
+            <label>Class Title</label>
+            <input type="text" id="classTitle" placeholder="e.g. Science Live Class" />
+            <label>Platform</label>
+            <select id="classPlatform">
+              <option value="YouTube">YouTube</option>
+              <option value="Telegram">Telegram</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Zoom">Zoom</option>
+              <option value="Google Drive">Google Drive</option>
+            </select>
+            <label>Class URL</label>
+            <input type="url" id="classUrl" placeholder="https://..." />
+            <button class="success" onclick="addClassLink()">Save Class</button>
+          </div>
+          <div id="classListArea"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-APP EMBEDDED PLAYER MODAL -->
+  <div id="inAppModal" class="inapp-modal hidden">
+    <div class="inapp-header">
+      <strong id="inAppModalTitle">Bujhar Coaching Centre</strong>
+      <button class="danger" onclick="closeInAppPlayer()">Close Inside App</button>
+    </div>
+    <iframe id="inAppIframe" class="inapp-frame" allow="camera; microphone; fullscreen; autoplay"></iframe>
+  </div>
+
+  <script src="firebase-sync.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

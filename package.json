@@ -1,0 +1,16 @@
+{
+  "name": "bujhar-coaching-centre",
+  "version": "1.0.0",
+  "description": "Bujhar Coaching Centre Offline & Online Android APK",
+  "private": true,
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/cli": "6.2.0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "appId": "com.bujharcoaching.centre",
+  "appName": "Bujhar Coaching Centre",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true,
+    "allowNavigation": [
+      "*"
+    ]
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
